@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaaS PDV • Gestão Comercial & Cobranças</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Menu Lateral Azul Escuro estilo ERP -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <h2>GESTÃO <span class="brand-light">PDV</span></h2>
+          <small>Controle Comercial</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="acao">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>Central de Ação</span>
+          <span class="nav-badge hidden" id="badgeTotalAcoes">0</span>
+        </button>
+
+        <button class="nav-item" data-view="crm">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Todas as Lojas</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-meta-box">
+          <span class="meta-box-title">META MENSAL (MRR)</span>
+          <strong id="sidebarMetaValor">R$ 999,00</strong>
+          <small id="sidebarMetaClientes">0 de 10 clientes ativos</small>
+          <div class="sidebar-progress">
+            <div class="sidebar-progress-fill" id="sidebarBarraMeta"></div>
+          </div>
+          <button id="btnEditarMeta" class="btn-sidebar-outline">Alterar Meta</button>
+        </div>
+
+        <div class="backup-row">
+          <button id="btnExportar" class="btn-sidebar-dark">⬇ Exportar</button>
+          <label for="inputImportar" class="btn-sidebar-dark">⬆ Importar</label>
+          <input type="file" id="inputImportar" accept=".json" hidden />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área Principal Clara -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="topbar-crumb">Painel Operacional /</span>
+          <h1>Movimento Comercial & Cobranças</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnAddAbordagem" class="btn btn-outline-blue">
+            +1 Abordagem (<span id="headerAbordagens">0/5</span>)
+          </button>
+          <button id="btnAbrirModalLoja" class="btn btn-primary-blue">
+            + Nova Loja
+          </button>
+        </div>
+      </header>
+      <main class="main-content">
+        <!-- Faixa de Prioridade -->
+        <div class="alert-strip" id="assistantBanner">
+          <strong>Assistente:</strong>
+          <span id="assistantMessage">Analisando cobranças, testes de 20 dias e follow-ups...</span>
+        </div>
+
+        <!-- 4 Cards KPI estilo ERP (Blocos de Ícones Verde, Azul, Laranja e Vermelho) -->
+        <section class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-icon-block bg-green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <span class="kpi-title">MRR Atual (Ativos)</span>
+              <div class="kpi-number" id="kpiMrr">R$ 0,00</div>
+              <small class="kpi-foot" id="kpiAtivosSub">0 de 10 clientes</small>
+            </div>
+          </div>
+
+          <div class="kpi-box">
+            <div class="kpi-icon-block bg-blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <span class="kpi-title">Em Teste (20 Dias)</span>
+              <div class="kpi-number" id="kpiTestes">0 lojas</div>
+              <small class="kpi-foot" id="kpiPotencial">Potencial: R$ 0,00/mês</small>
+            </div>
+          </div>
+
+          <div class="kpi-box">
+            <div class="kpi-icon-block bg-amber">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <span class="kpi-title">Para Fazer Hoje</span>
+              <div class="kpi-number" id="kpiHojeTotal">0 ações</div>
+              <small class="kpi-foot" id="kpiHojeSub">0 cobranças • 0 follow-ups</small>
+            </div>
+          </div>
+
+          <div class="kpi-box">
+            <div class="kpi-icon-block bg-red">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <span class="kpi-title">Cobranças Urgentes</span>
+              <div class="kpi-number" id="kpiCobrarValor">R$ 0,00</div>
+              <small class="kpi-foot" id="kpiCobrarSub">0 mensalidade(s) vencendo</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISÃO 1: CENTRAL DE AÇÃO (TABELA OPERACIONAL) -->
+        <section id="view-acao" class="view-section active">
+          <div class="panel-card">
+            <div class="panel-toolbar">
+              <div class="action-filter-bar" id="actionFilterTabs">
+                <button class="action-tab active" data-action-filter="todas">
+                  Para Fazer Hoje <span class="tab-count" id="countTodas">0</span>
+                </button>
+                <button class="action-tab" data-action-filter="cobrar">
+                  Cobrar Mensalidade <span class="tab-count" id="countCobrar">0</span>
+                </button>
+                <button class="action-tab" data-action-filter="teste">
+                  Teste 20 Dias <span class="tab-count" id="countTeste">0</span>
+                </button>
+                <button class="action-tab" data-action-filter="abordar">
+                  Abordar Novamente <span class="tab-count" id="countAbordar">0</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Loja / Nicho</th>
+                    <th>Situação / Diagnóstico</th>
+                    <th>Progresso / Prazo</th>
+                    <th>Valor</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaAcoesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISÃO 2: TODAS AS LOJAS (CRM COMPLETO) -->
+        <section id="view-crm" class="view-section">
+          <div class="panel-card">
+            <div class="panel-toolbar space-between">
+              <div class="filter-tabs" id="crmStatusTabs">
+                <button class="tab-btn active" data-filter="Todos">Todos</button>
+                <button class="tab-btn" data-filter="Negociacao">Em Negociação</button>
+                <button class="tab-btn" data-filter="Teste 20 Dias">Teste 20 Dias</button>
+                <button class="tab-btn" data-filter="Cliente Ativo">Ativos</button>
+                <button class="tab-btn" data-filter="Recusou">Recusou</button>
+              </div>
+              <input type="search" id="buscaLoja" class="search-input" placeholder="Buscar loja ou dono..." />
+            </div>
+
+            <div class="table-responsive">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Loja / Nicho</th>
+                    <th>Situação Atual</th>
+                    <th>Observação</th>
+                    <th>Valor</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaTodasBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL DE CADASTRO / EDIÇÃO -->
+  <div id="modalLoja" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitulo">Cadastrar Nova Loja</h3>
+        <button id="btnFecharModal" class="btn-close" type="button">&times;</button>
+      </div>
+
+      <form id="lojaForm" class="crm-form">
+        <input type="hidden" id="lojaId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nomeLoja">Nome da Loja *</label>
+            <input type="text" id="nomeLoja" placeholder="Ex: Pizza Sampa" required />
+          </div>
+          <div class="form-group">
+            <label for="nichoLoja">Nicho</label>
+            <select id="nichoLoja">
+              <option value="Hamburgueria">Hamburgueria</option>
+              <option value="Pizzaria">Pizzaria</option>
+              <option value="Açaiteria">Açaiteria</option>
+              <option value="Marmitaria">Marmitaria</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="nomeDono">Nome do Dono</label>
+            <input type="text" id="nomeDono" placeholder="Ex: Gustavo" />
+          </div>
+          <div class="form-group">
+            <label for="whatsappLoja">WhatsApp (com DDD) *</label>
+            <input type="tel" id="whatsappLoja" placeholder="11999998888" required />
+          </div>
+          <div class="form-group">
+            <label for="statusLoja">Status Atual</label>
+            <select id="statusLoja">
+              <option value="Abordado">Abordado</option>
+              <option value="Viu Demo">Viu Demo</option>
+              <option value="Teste 20 Dias">Teste 20 Dias</option>
+              <option value="Cliente Ativo">Cliente Ativo</option>
+              <option value="Recusou">Recusou</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dataRetorno">Próximo Retorno / Abordagem</label>
+            <input type="date" id="dataRetorno" />
+          </div>
+
+          <div class="form-group hidden" id="grupoInicioTeste">
+            <label for="dataInicioTeste">Início do Teste (20 dias)</label>
+            <input type="date" id="dataInicioTeste" />
+          </div>
+
+          <div class="form-group hidden" id="grupoDiaVencimento">
+            <label for="diaVencimento">Dia Vencimento Mensal (1 a 31)</label>
+            <input type="number" id="diaVencimento" min="1" max="31" placeholder="Ex: 17" />
+          </div>
+        </div>
+
+        <div class="form-group mt-1">
+          <label for="observacaoLoja">Observação / O que o cliente precisa</label>
+          <input type="text" id="observacaoLoja" placeholder="Ex: Configurar taxa de entrega..." />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelarModal" class="btn btn-light">Cancelar</button>
+          <button type="submit" class="btn btn-primary-blue" id="btnSalvarLoja">Salvar Loja</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
